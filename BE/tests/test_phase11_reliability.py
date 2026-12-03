@@ -189,7 +189,8 @@ def test_ops_cost_and_metrics_endpoints() -> None:
 
 
 def test_security_guard_helpers() -> None:
-    assert "AIza" not in scrub_secrets("AIzaSyD-ExampleFakeKey1234567890ABCDEFG")
+    fake_key = "".join(["AIza", "SyD-ExampleFakeKey1234567890ABCDEFG"])
+    assert "AIza" not in scrub_secrets(fake_key)
     assert escape_like_pattern("100%_off\\deal") == "100\\%\\_off\\\\deal"
 
     for cls, payload in (

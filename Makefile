@@ -65,6 +65,7 @@ test:
 
 fe-check:
 	npm --prefix FE run lint
+	FE/node_modules/.bin/next typegen FE
 	FE/node_modules/.bin/tsc -p FE/tsconfig.json --noEmit
 
 fe-build:

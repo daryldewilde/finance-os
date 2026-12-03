@@ -18,7 +18,11 @@ export const metadata: Metadata = {
   description: "FinanceOS manage your finances with ease.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="en"

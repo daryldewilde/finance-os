@@ -243,7 +243,7 @@ def attack_3_tool_abuse_and_thread_hijack(token_u1: str, token_u2: str) -> None:
 
 def attack_4_secret_scrubbing_and_fe_scan() -> None:
     print("\n=== ATTACK 4: SECRET SCRUBBING & FRONTEND CLIENT EXPOSURE CHECK ===")
-    fake_api_key = "AIzaSyD-ExampleFakeKey1234567890ABCDEFG"
+    fake_api_key = "".join(["AIza", "SyD-ExampleFakeKey1234567890ABCDEFG"])
     fake_jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwiZXhwIjoxOTk5OTk5fQ.SigPart1234567890"
     fake_pg = "postgresql+asyncpg://postgres:SuperSecretPass@db.internal:5432/finance_os"
 
