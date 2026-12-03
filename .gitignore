@@ -19,6 +19,8 @@ __pycache__/
 
 # Node / Frontend
 node_modules/
+.pnp
+.pnp.*
 .next/
 out/
 build/
