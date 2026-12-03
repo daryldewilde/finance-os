@@ -40,14 +40,12 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    env_file:
+      - path: ./BE/.env
+        required: false
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/finance_os
       REDIS_URL: redis://redis:6379/0
-      ENVIRONMENT: ${ENVIRONMENT:-development}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
-      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
-      GOOGLE_GENERATIVE_AI_MODEL: ${GOOGLE_GENERATIVE_AI_MODEL:-gemini-3.5-flash}
-      AI_CACHE_TTL_SECONDS: ${AI_CACHE_TTL_SECONDS:-600}
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
@@ -67,14 +65,18 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    env_file:
+      - path: ./BE/.env
+        required: false
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/finance_os
       REDIS_URL: redis://redis:6379/0
-      ENVIRONMENT: ${ENVIRONMENT:-development}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
-      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
-      GOOGLE_GENERATIVE_AI_MODEL: ${GOOGLE_GENERATIVE_AI_MODEL:-gemini-3.5-flash}
     command: ["rq", "worker", "financeos-statements", "--url", "redis://redis:6379/0"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, redis; assert redis.from_url(os.environ['REDIS_URL']).ping()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   frontend:
     build:
