@@ -1,0 +1,14 @@
+# Architecture Decision Records (ADR) Log
+
+All major engineering and architectural trade-offs made while building **FinanceOS** across Roadmap v3 Phases 2–12.
+
+| ADR | Title | Phase | Status | Core Decision |
+| :--- | :--- | :---: | :--- | :--- |
+| [ADR 001](file:///home/daryl/AI_Engineering/finance-os/docs/adr/001-synchronous-vs-async-queue-for-statement-uploads.md) | Synchronous HTTP vs. Async Queue for Statement Uploads | 3 | Accepted (Evolved in Phase 8) | Kept direct HTTP for v1 simplicity, then added opt-in Redis/RQ background queue (`?background=true`, HTTP `202`) once PDF chunking & batch embeddings scaled up. |
+| [ADR 002](file:///home/daryl/AI_Engineering/finance-os/docs/adr/002-pgvector-vs-dedicated-vector-db.md) | `pgvector` vs. Dedicated Vector Database | 6 | Accepted | Chose `pgvector` (768-dim HNSW) inside PostgreSQL 16 for ACID tenant isolation, SQL joins, and zero sync drift. |
+| [ADR 003](file:///home/daryl/AI_Engineering/finance-os/docs/adr/003-rag-vs-fine-tuning.md) | RAG vs. Fine-Tuning for Statement Analysis | 7 | Accepted | Chose RAG over fine-tuning because user bank statements are private, ephemeral, frequently updated, and require verifiable `[Statement: ..., Chunk #N]` citations. |
+| [ADR 004](file:///home/daryl/AI_Engineering/finance-os/docs/adr/004-ai-query-caching-and-invalidation.md) | AI Query Caching & `O(1)` Versioned Invalidation | 8 | Accepted | Chose Redis response cache (`EX=600s`) keyed by `user_id:version:locale:sha256` with `INCR financeos:user_ver:{id}` on mutations (`1,395x` faster HITs). |
+| [ADR 005](file:///home/daryl/AI_Engineering/finance-os/docs/adr/005-human-in-the-loop-approval-for-finance-agent.md) | Human-in-the-Loop (HITL) Approval for Mutating Agent Tools | 9 | Accepted | Enforced LangGraph `interrupt()` before any budget write (`propose_create_budget`), keeping read tools autonomous and zero DB writes before `/approve`. |
+| [ADR 006](file:///home/daryl/AI_Engineering/finance-os/docs/adr/006-agent-blast-radius-and-security-controls.md) | Agent Blast Radius & OWASP LLM Controls | 10 | Accepted | Treated LLM as untrusted planner: JWT-only `user_id`, `extra="forbid"` schemas, `<untrusted_statement_data>` framing, secret scrubbing, and `X-Request-ID` audit logs. |
+| [ADR 007](file:///home/daryl/AI_Engineering/finance-os/docs/adr/007-cloud-platform-selection.md) | Cloud Platform Selection (`Render`) | 11 | Accepted | Selected Render (`render.yaml`, `~$29/mo` baseline for FE + BE + Worker + Managed Postgres 16 + Redis) over AWS ECS/RDS DevOps overhead. |
+| [ADR 008](file:///home/daryl/AI_Engineering/finance-os/docs/adr/008-revisit-pgvector-vs-qdrant-and-pinecone.md) | Revisit: `pgvector` vs. Qdrant & Pinecone | 12 | Accepted | Confirmed `pgvector` remains the right choice after Phase 7–11 benchmarks proved `1.6s` outbound embedding API—not HNSW—is the real latency bottleneck. |

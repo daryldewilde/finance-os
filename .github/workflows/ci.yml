@@ -1,0 +1,116 @@
+name: FinanceOS CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    name: Frontend Lint, Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: FE
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: FE/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc -p tsconfig.json --noEmit
+      - run: npm run build
+
+  backend:
+    name: Backend Compile, Security Check & Pytest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: BE
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: Compile check Python modules
+        run: uv run python -m py_compile main.py assistant.py agent.py finance.py worker.py cache.py embeddings.py rag.py observability.py security_guard.py statement_processing.py
+      - name: Run unit & reliability tests
+        run: uv run pytest -v tests/
+      - name: Check for committed secrets
+        run: |
+          if grep -rnE "AIza[0-9A-Za-z_-]{20,}" . ../FE/app ../FE/components ../docs; then
+            echo "ERROR: Potential Google API key committed in repository!"
+            exit 1
+          fi
+
+  docker:
+    name: Validate Compose & Build Container Images
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Validate docker-compose.yml syntax
+        run: docker compose config -q
+      - name: Build Backend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./BE
+          push: false
+      - name: Build Frontend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./FE
+          push: false
+
+  deploy-staging:
+    name: Deploy Staging & Smoke Test
+    needs: [docker]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Trigger Render Staging Deploy
+        if: env.RENDER_STAGING_DEPLOY_HOOK != ''
+        env:
+          RENDER_STAGING_DEPLOY_HOOK: ${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$RENDER_STAGING_DEPLOY_HOOK"
+      - name: Run /health Smoke Check
+        if: env.STAGING_API_URL != ''
+        env:
+          STAGING_API_URL: ${{ vars.STAGING_API_URL }}
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS "$STAGING_API_URL/health"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Staging /health smoke check failed"
+          exit 1
+
+  deploy-production:
+    name: Deploy Production & Smoke Test
+    needs: [deploy-staging]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Trigger Render Production Deploy
+        if: env.RENDER_PROD_DEPLOY_HOOK != ''
+        env:
+          RENDER_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_PROD_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$RENDER_PROD_DEPLOY_HOOK"
+      - name: Verify Production /health Endpoint
+        if: env.PROD_API_URL != ''
+        env:
+          PROD_API_URL: ${{ vars.PROD_API_URL }}
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 "$PROD_API_URL/health"
+          # On failure: roll back via Render Dashboard/CLI to previous healthy commit digest
+          # (see docs/runbooks/deployment-and-rollback.md).

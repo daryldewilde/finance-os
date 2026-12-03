@@ -1,0 +1,1 @@
+Javascript assnc await,   the  function runs in  the  backgrounbdd and pauses at  the  wa

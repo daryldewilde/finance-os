@@ -1,0 +1,131 @@
+:root,
+html[data-theme="dark"] {
+  --background: #0F1319;
+  --foreground: #EDEEF2;
+  --bg: #0F1319;
+  --sidebar-bg: #141923;
+  --surface: #151A24;
+  --surface-2: #1D2434;
+  --surface-hover: #1A2130;
+  --input-bg: #10141D;
+  --border: #242C3D;
+  --border-subtle: #1E2533;
+  --text: #EDEEF2;
+  --text-strong: #FFFFFF;
+  --text-mute: #8B93A5;
+  --text-faint: #697188;
+  --gold: #C9A24B;
+  --gold-dim: #8A7239;
+  --red: #E2664B;
+  --green: #6FBF8B;
+  --radius: 10px;
+}
+
+html[data-theme="light"] {
+  --background: #F4F6FA;
+  --foreground: #141923;
+  --bg: #F4F6FA;
+  --sidebar-bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #EEF1F7;
+  --surface-hover: #F1F4FA;
+  --input-bg: #F8F9FC;
+  --border: #DCE1EC;
+  --border-subtle: #E5E9F2;
+  --text: #141923;
+  --text-strong: #0B0F17;
+  --text-mute: #525C70;
+  --text-faint: #6E788C;
+  --gold: #B38728;
+  --gold-dim: #9A711D;
+  --red: #D14932;
+  --green: #268E52;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* Light mode surface & typography adaptation across app views */
+html[data-theme="light"] main,
+html[data-theme="light"] main > section {
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+html[data-theme="light"] aside,
+html[data-theme="light"] header.mobile-topbar,
+html[data-theme="light"] .MuiDrawer-paper {
+  background-color: var(--sidebar-bg) !important;
+  border-color: var(--border) !important;
+}
+
+html[data-theme="light"] h1,
+html[data-theme="light"] strong {
+  color: var(--text-strong) !important;
+}
+
+html[data-theme="light"] .MuiDialog-paper,
+html[data-theme="light"] .MuiMenu-paper {
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+html[data-theme="light"] .MuiOutlinedInput-root,
+html[data-theme="light"] .MuiInputBase-root {
+  background-color: var(--input-bg) !important;
+  color: var(--text) !important;
+}
+
+html[data-theme="light"] .MuiOutlinedInput-notchedOutline {
+  border-color: var(--border) !important;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+}
+
+input,
+.search-input,
+.form-input,
+.form-select,
+.form-textarea {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: var(--text);
+  font-family: inherit;
+  width: 100%;
+}
+
+@media print {
+  aside,
+  header.mobile-topbar {
+    display: none !important;
+  }
+}
